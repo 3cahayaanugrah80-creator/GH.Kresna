@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Villa Nusantara — Sistem Pengelolaan Guest House</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #4A46B7;
+    --primary-light: #7F77DD;
+    --primary-dark: #3C3489;
+    --primary-soft: #EEEDFE;
+    --accent: #1D9E75;
+    --accent-soft: #E1F5EE;
+    --warn: #EF9F27;
+    --warn-soft: #FAEEDA;
+    --danger: #D85A30;
+    --danger-soft: #FAECE7;
+    --info: #378ADD;
+    --info-soft: #E6F1FB;
+    --bg: #F5F4F1;
+    --bg-card: #FFFFFF;
+    --bg-sidebar: #1E1C3A;
+    --text: #1C1B35;
+    --text-muted: #6B6A85;
+    --text-light: #9E9DB5;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow: 0 4px 12px rgba(0,0,0,0.08);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 16px;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+    --font-display: 'Sora', sans-serif;
+    --sidebar-w: 220px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-body); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; display: flex; height: 100vh; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--bg-sidebar);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .sidebar::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(127,119,221,0.25) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: var(--primary);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 16px; font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+  .logo-name { font-family: var(--font-display); font-size: 14px; font-weight: 600; color: #fff; }
+  .logo-sub { font-size: 11px; color: rgba(255,255,255,0.38); margin-top: 2px; }
+
+  .nav { padding: 16px 12px; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .nav-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: rgba(255,255,255,0.25); text-transform: uppercase; padding: 8px 8px 4px; margin-top: 8px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px; font-weight: 400;
+    color: rgba(255,255,255,0.55);
+    transition: all 0.15s;
+    position: relative;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); }
+  .nav-item.active { background: rgba(127,119,221,0.2); color: #fff; font-weight: 500; }
+  .nav-item.active::before {
+    content: '';
+    position: absolute; left: 0; top: 20%; bottom: 20%;
+    width: 3px; border-radius: 0 2px 2px 0;
+    background: var(--primary-light);
+  }
+  .nav-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--primary);
+    color: #fff;
+    font-size: 10px; font-weight: 600;
+    padding: 1px 6px; border-radius: 10px;
+  }
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .user-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .user-row:hover { background: rgba(255,255,255,0.06); }
+  .user-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: #fff; flex-shrink: 0;
+  }
+  .user-name { font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.8); }
+  .user-role { font-size: 10px; color: rgba(255,255,255,0.35); }
+
+  /* ── MAIN ── */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  .topbar {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .topbar-left { display: flex; flex-direction: column; gap: 1px; }
+  .topbar-title { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--text); }
+  .topbar-sub { font-size: 12px; color: var(--text-muted); }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .topbar-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--primary-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--primary);
+    cursor: pointer;
+  }
+  .topbar-icon {
+    width: 34px; height: 34px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 15px;
+    transition: background 0.15s;
+  }
+  .topbar-icon:hover { background: var(--bg); }
+
+  .content { flex: 1; overflow-y: auto; padding: 20px 24px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: var(--radius-sm);
+    font-family: var(--font-body); font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); box-shadow: 0 2px 8px rgba(74,70,183,0.35); }
+  .btn-outline { background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
+  .btn-outline:hover { background: var(--bg); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(216,90,48,0.2); }
+
+  /* ── METRICS ── */
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .metric-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    position: relative; overflow: hidden;
+  }
+  .metric-card::after {
+    content: '';
+    position: absolute; right: 14px; top: 14px;
+    width: 36px; height: 36px; border-radius: 10px;
+    opacity: 0.12;
+  }
+  .metric-card.c-primary::after { background: var(--primary); }
+  .metric-card.c-accent::after { background: var(--accent); }
+  .metric-card.c-warn::after { background: var(--warn); }
+  .metric-card.c-info::after { background: var(--info); }
+  .metric-emoji { font-size: 20px; position: absolute; right: 18px; top: 16px; }
+  .metric-label { font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+  .metric-value { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--text); line-height: 1; }
+  .metric-sub { font-size: 11px; color: var(--text-light); margin-top: 6px; }
+  .metric-up { color: var(--accent); }
+  .metric-down { color: var(--danger); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+  .card-header {
+    padding: 16px 18px 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title { font-family: var(--font-display); font-size: 13px; font-weight: 600; color: var(--text); }
+  .card-link { font-size: 12px; color: var(--primary); cursor: pointer; font-weight: 500; }
+  .card-link:hover { text-decoration: underline; }
+  .card-body { padding: 14px 18px 18px; }
+
+  /* ── TABLES ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); background: #FAFAF8; }
+  tbody td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background 0.1s; }
+  tbody tr:hover { background: #FAFAF8; }
+  .table-rounded { border-radius: var(--radius); overflow: hidden; }
+
+  /* ── BADGES ── */
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .b-green { background: var(--accent-soft); color: #0F6E56; }
+  .b-blue { background: var(--info-soft); color: #185FA5; }
+  .b-amber { background: var(--warn-soft); color: #854F0B; }
+  .b-red { background: var(--danger-soft); color: #993C1D; }
+  .b-purple { background: var(--primary-soft); color: var(--primary-dark); }
+
+  /* ── ROOM STATUS GRID ── */
+  .room-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .room-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .room-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+  .room-num { font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--text); }
+  .room-type { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+  .room-bar { height: 4px; border-radius: 2px; margin-top: 8px; }
+  .r-busy .room-bar { background: var(--primary); }
+  .r-ok .room-bar { background: var(--accent); }
+  .r-clean .room-bar { background: var(--warn); }
+  .r-maint .room-bar { background: var(--danger); }
+  .r-busy { border-left: 3px solid var(--primary); }
+  .r-ok { border-left: 3px solid var(--accent); }
+  .r-clean { border-left: 3px solid var(--warn); }
+  .r-maint { border-left: 3px solid var(--danger); }
+
+  /* ── CALENDAR ── */
+  .cal-container { padding: 0 18px 18px; }
+  .cal-days {
+    display: flex; margin-bottom: 6px;
+    font-size: 10px; color: var(--text-muted); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    padding-left: 72px;
+  }
+  .cal-days span { flex: 1; text-align: center; }
+  .cal-today { color: var(--primary); }
+  .cal-row { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .cal-label { font-size: 11px; color: var(--text-muted); width: 66px; flex-shrink: 0; }
+  .cal-bar { flex: 1; height: 22px; background: #F0EFF8; border-radius: 4px; position: relative; overflow: hidden; }
+  .cal-block {
+    position: absolute; height: 100%; border-radius: 4px;
+    display: flex; align-items: center; padding: 0 7px;
+  }
+  .cal-block span { font-size: 10px; font-weight: 500; color: #fff; white-space: nowrap; overflow: hidden; }
+
+  /* ── LEGEND ── */
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── FORM ELEMENTS ── */
+  .form-row { display: flex; gap: 10px; margin-bottom: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .form-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  input[type=text], input[type=date], input[type=email], input[type=number], input[type=tel], select, textarea {
+    width: 100%; padding: 8px 11px; font-family: var(--font-body); font-size: 13px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    background: var(--bg-card); color: var(--text); outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(74,70,183,0.1); }
+  select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%236B6A85' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+
+  /* ── GRID LAYOUTS ── */
+  .grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+  /* ── SEARCH BAR ── */
+  .search-bar { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; }
+  .search-wrap { position: relative; flex: 1; }
+  .search-wrap input { padding-left: 34px; }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--text-muted); pointer-events: none; }
+
+  /* ── KAMAR DETAIL CARD ── */
+  .kamar-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: box-shadow 0.15s, transform 0.15s;
+  }
+  .kamar-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .kamar-top {
+    padding: 16px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .kamar-num { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--text); }
+  .kamar-type { font-size: 12px; color: var(--text-muted); }
+  .kamar-price { font-size: 14px; font-weight: 600; color: var(--primary); margin-top: 6px; }
+  .kamar-divider { height: 1px; background: var(--border); margin: 0 16px; }
+  .kamar-bottom { padding: 12px 16px; }
+  .kamar-fac { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
+  .kamar-actions { display: flex; gap: 8px; }
+
+  /* ── BAR CHART ── */
+  .bar-row { margin-bottom: 14px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
+  .bar-meta span:last-child { font-weight: 500; color: var(--text); }
+  .bar-track { height: 8px; background: var(--bg); border-radius: 4px; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 100;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    width: 500px; max-width: 95vw; max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-header { padding: 20px 20px 0; display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+  .modal-close:hover { background: var(--bg); }
+  .modal-body { padding: 16px 20px 20px; }
+
+  /* ── PAGE TRANSITIONS ── */
+  .page { display: none; animation: fadeIn 0.18s ease; }
+  .page.active { display: flex; flex-direction: column; height: 100%; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── NOTIFICATION TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: #1E1C3A; color: #fff;
+    padding: 12px 18px; border-radius: var(--radius);
+    font-size: 13px; box-shadow: var(--shadow);
+    z-index: 200; display: none;
+    animation: fadeIn 0.2s ease;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 10px; }
+
+  /* ── EMPTY STATE ── */
+  .empty { text-align: center; padding: 40px; color: var(--text-muted); }
+  .empty-icon { font-size: 36px; margin-bottom: 10px; }
+  .empty p { font-size: 13px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">GH</div>
+    <div class="logo-name">Villa Nusantara</div>
+    <div class="logo-sub">Sistem Manajemen Guest House</div>
+  </div>
+  <div class="nav">
+    <div class="nav-label">Menu Utama</div>
+    <div class="nav-item active" onclick="showPage('dashboard', this)">
+      <span class="nav-icon">🏠</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('reservasi', this)">
+      <span class="nav-icon">📅</span> Reservasi
+      <span class="nav-badge">3</span>
+    </div>
+    <div class="nav-item" onclick="showPage('tamu', this)">
+      <span class="nav-icon">👥</span> Data Tamu
+    </div>
+    <div class="nav-item" onclick="showPage('kamar', this)">
+      <span class="nav-icon">🚪</span> Kamar
+    </div>
+    <div class="nav-label">Keuangan</div>
+    <div class="nav-item" onclick="showPage('laporan', this)">
+      <span class="nav-icon">📊</span> Laporan
+    </div>
+    <div class="nav-label">Lainnya</div>
+    <div class="nav-item" onclick="showToast('Fitur segera hadir!')">
+      <span class="nav-icon">⚙️</span> Pengaturan
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="user-avatar">AD</div>
+      <div>
+        <div class="user-name">Admin</div>
+        <div class="user-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ═══════════════ DASHBOARD ═══════════════ -->
+  <div id="page-dashboard" class="page active">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title">Dashboard</div>
+        <div class="topbar-sub">Senin, 28 April 2025</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-icon" title="Notifikasi">🔔</div>
+        <div class="topbar-avatar">AD</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="metrics-grid">
+        <div class="metric-card c-primary">
+          <div class="metric-emoji">🚪</div>
+          <div class="metric-label">Kamar Tersedia</div>
+          <div class="metric-value">7</div>
+          <div class="metric-sub">dari 12 kamar total</div>
+        </div>
+        <div class="metric-card c-accent">
+          <div class="metric-emoji">✅</div>
+          <div class="metric-label">Check-in Hari Ini</div>
+          <div class="metric-value">3</div>
+          <div class="metric-sub metric-up">▲ 1 dari kemarin</div>
+        </div>
+        <div class="metric-card c-warn">
+          <div class="metric-emoji">💰</div>
+          <div class="metric-label">Pendapatan Bulan Ini</div>
+          <div class="metric-value" style="font-size:20px">Rp 18,4jt</div>
+          <div class="metric-sub metric-up">▲ 12% vs bulan lalu</div>
+        </div>
+        <div class="metric-card c-info">
+          <div class="metric-emoji">📈</div>
+          <div class="metric-label">Tingkat Hunian</div>
+          <div class="metric-value">58%</div>
+          <div class="metric-sub metric-down">▼ 5% vs minggu lalu</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Reservasi Aktif -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Reservasi Aktif</div>
+            <span class="card-link" onclick="showPage('reservasi', document.querySelectorAll('.nav-item')[1])">Lihat semua →</span>
+          </div>
+          <div class="card-body" style="padding-top:10px">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tamu</th><th>Kamar</th><th>Check-in</th><th>Status</th></tr></thead>
+                <tbody id="tbl-dashboard-reservasi">
+                  <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:16px">Memuat data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Kamar -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Status Kamar</div>
+            <span class="card-link" onclick="showPage('kamar', document.querySelectorAll('.nav-item')[3])">Kelola →</span>
+          </div>
+          <div class="card-body">
+            <div class="room-grid" id="grid-status-kamar">
+              <div class="room-card r-busy"><div class="room-num">101</div><div class="room-type">Deluxe</div><div class="room-bar"></div></div>
+              <div class="room-card r-ok"><div class="room-num">102</div><div class="room-type">Standard</div><div class="room-bar"></div></div>
+              <div class="room-card r-clean"><div class="room-num">103</div><div class="room-type">Standard</div><div class="room-bar"></div></div>
+              <div class="room-card r-ok"><div class="room-num">104</div><div class="room-type">Deluxe</div><div class="room-bar"></div></div>
+              <div class="room-card r-maint"><div class="room-num">201</div><div class="room-type">Suite</div><div class="room-bar"></div></div>
+              <div class="room-card r-busy"><div class="room-num">205</div><div class="room-type">Deluxe</div><div class="room-bar"></div></div>
+            </div>
+            <div class="legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--primary)"></div>Terisi</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Tersedia</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--warn)"></div>Dibersihkan</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div>Perbaikan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kalender Reservasi -->
+      <div class="card">
+        <div class="card-header" style="padding-bottom:14px">
+          <div class="card-title">Kalender Reservasi — Minggu Ini</div>
+        </div>
+        <div class="cal-days">
+          <span class="cal-today">Sen 28</span>
+          <span>Sel 29</span>
+          <span>Rab 30</span>
+          <span>Kam 1</span>
+          <span>Jum 2</span>
+          <span>Sab 3</span>
+          <span>Min 4</span>
+        </div>
+        <div class="cal-container">
+          <div class="cal-row">
+            <div class="cal-label">101 Deluxe</div>
+            <div class="cal-bar"><div class="cal-block" style="left:0%;width:58%;background:var(--primary)"><span>Budi Santoso</span></div></div>
+          </div>
+          <div class="cal-row">
+            <div class="cal-label">205 Deluxe</div>
+            <div class="cal-bar"><div class="cal-block" style="left:14%;width:44%;background:var(--primary-light)"><span>Sari Dewi</span></div></div>
+          </div>
+          <div class="cal-row">
+            <div class="cal-label">302 Std</div>
+            <div class="cal-bar"><div class="cal-block" style="left:42%;width:43%;background:#534AB7"><span>Ahmad Rizki</span></div></div>
+          </div>
+          <div class="cal-row">
+            <div class="cal-label">104 Deluxe</div>
+            <div class="cal-bar"><div class="cal-block" style="left:71%;width:29%;background:var(--primary-dark)"><span>Linda Putri</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ RESERVASI ═══════════════ -->
+  <div id="page-reservasi" class="page">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title">Reservasi</div>
+        <div class="topbar-sub">Kelola semua pemesanan kamar</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-outline btn-sm">Export</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-reservasi-baru')">+ Reservasi Baru</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="search-bar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="Cari nama tamu atau nomor reservasi...">
+        </div>
+        <select style="width:160px">
+          <option>Semua status</option>
+          <option>Check-in</option>
+          <option>Konfirmasi</option>
+          <option>Pending</option>
+          <option>Selesai</option>
+        </select>
+        <select style="width:140px">
+          <option>Bulan ini</option>
+          <option>Minggu ini</option>
+          <option>Semua</option>
+        </select>
+      </div>
+      <div class="card table-rounded">
+        <div class="table-wrap">
+          <table id="tbl-reservasi">
+            <thead>
+              <tr>
+                <th>No. Reservasi</th>
+                <th>Tamu</th>
+                <th>Kamar</th>
+                <th>Check-in</th>
+                <th>Check-out</th>
+                <th>Jml Tamu</th>
+                <th>Total Biaya</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:20px">Memuat data...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ DATA TAMU ═══════════════ -->
+  <div id="page-tamu" class="page">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title">Data Tamu</div>
+        <div class="topbar-sub">Direktori semua tamu terdaftar</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-outline btn-sm">Export</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-tamu-baru')">+ Tambah Tamu</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="search-bar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="Cari nama, email, atau nomor KTP...">
+        </div>
+        <select style="width:160px">
+          <option>Semua tamu</option>
+          <option>Tamu aktif</option>
+          <option>Tamu lama</option>
+        </select>
+      </div>
+      <div class="card table-rounded">
+        <div class="table-wrap">
+          <table id="tbl-tamu">
+            <thead>
+              <tr>
+                <th>Nama Lengkap</th>
+                <th>No. KTP / Paspor</th>
+                <th>No. Telepon</th>
+                <th>Email</th>
+                <th>Asal Kota</th>
+                <th>Total Kunjungan</th>
+                <th>Terakhir Menginap</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-tamu"><tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:20px">Memuat data...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ KAMAR ═══════════════ -->
+  <div id="page-kamar" class="page">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title">Manajemen Kamar</div>
+        <div class="topbar-sub">12 kamar terdaftar</div>
+      </div>
+      <div class="topbar-right">
+        <select style="width:150px">
+          <option>Semua tipe</option>
+          <option>Suite</option>
+          <option>Deluxe</option>
+          <option>Standard</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-kamar-baru')">+ Tambah Kamar</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="grid-3" id="grid-kamar">
+        <!-- Kamar cards -->
+        <div class="kamar-card">
+          <div class="kamar-top">
+            <div>
+              <div class="kamar-num">Kamar 101</div>
+              <div class="kamar-type">Deluxe Room</div>
+              <div class="kamar-price">Rp 400.000 / malam</div>
+            </div>
+            <span class="badge b-blue">Terisi</span>
+          </div>
+          <div class="kamar-divider"></div>
+          <div class="kamar-bottom">
+            <div class="kamar-fac">🌡️ AC · 📺 TV · 🚿 Kamar Mandi Dalam · ☕ Mini Bar</div>
+            <div class="kamar-actions">
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Edit Kamar 101')">Edit</button>
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Detail Kamar 101')">Detail</button>
+            </div>
+          </div>
+        </div>
+        <div class="kamar-card">
+          <div class="kamar-top">
+            <div>
+              <div class="kamar-num">Kamar 102</div>
+              <div class="kamar-type">Standard Room</div>
+              <div class="kamar-price">Rp 250.000 / malam</div>
+            </div>
+            <span class="badge b-green">Tersedia</span>
+          </div>
+          <div class="kamar-divider"></div>
+          <div class="kamar-bottom">
+            <div class="kamar-fac">🌡️ AC · 📺 TV · 🚿 Kamar Mandi Dalam</div>
+            <div class="kamar-actions">
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Edit Kamar 102')">Edit</button>
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Detail Kamar 102')">Detail</button>
+            </div>
+          </div>
+        </div>
+        <div class="kamar-card">
+          <div class="kamar-top">
+            <div>
+              <div class="kamar-num">Kamar 103</div>
+              <div class="kamar-type">Standard Room</div>
+              <div class="kamar-price">Rp 250.000 / malam</div>
+            </div>
+            <span class="badge b-amber">Dibersihkan</span>
+          </div>
+          <div class="kamar-divider"></div>
+          <div class="kamar-bottom">
+            <div class="kamar-fac">🌡️ AC · 📺 TV · 🚿 Kamar Mandi Dalam</div>
+            <div class="kamar-actions">
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Edit Kamar 103')">Edit</button>
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Detail Kamar 103')">Detail</button>
+            </div>
+          </div>
+        </div>
+        <div class="kamar-card">
+          <div class="kamar-top">
+            <div>
+              <div class="kamar-num">Kamar 104</div>
+              <div class="kamar-type">Deluxe Room</div>
+              <div class="kamar-price">Rp 400.000 / malam</div>
+            </div>
+            <span class="badge b-green">Tersedia</span>
+          </div>
+          <div class="kamar-divider"></div>
+          <div class="kamar-bottom">
+            <div class="kamar-fac">🌡️ AC · 📺 TV · 🚿 Kamar Mandi Dalam · ☕ Mini Bar</div>
+            <div class="kamar-actions">
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Edit Kamar 104')">Edit</button>
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Detail Kamar 104')">Detail</button>
+            </div>
+          </div>
+        </div>
+        <div class="kamar-card">
+          <div class="kamar-top">
+            <div>
+              <div class="kamar-num">Kamar 201</div>
+              <div class="kamar-type">Suite Room</div>
+              <div class="kamar-price">Rp 700.000 / malam</div>
+            </div>
+            <span class="badge b-red">Perbaikan</span>
+          </div>
+          <div class="kamar-divider"></div>
+          <div class="kamar-bottom">
+            <div class="kamar-fac">🌡️ AC · 📺 TV · 🛁 Bathtub · 🛋️ Living Room · ☕ Mini Bar</div>
+            <div class="kamar-actions">
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Edit Kamar 201')">Edit</button>
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Detail Kamar 201')">Detail</button>
+            </div>
+          </div>
+        </div>
+        <div class="kamar-card">
+          <div class="kamar-top">
+            <div>
+              <div class="kamar-num">Kamar 205</div>
+              <div class="kamar-type">Deluxe Room</div>
+              <div class="kamar-price">Rp 400.000 / malam</div>
+            </div>
+            <span class="badge b-blue">Terisi</span>
+          </div>
+          <div class="kamar-divider"></div>
+          <div class="kamar-bottom">
+            <div class="kamar-fac">🌡️ AC · 📺 TV · 🚿 Kamar Mandi Dalam · ☕ Mini Bar</div>
+            <div class="kamar-actions">
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Edit Kamar 205')">Edit</button>
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Detail Kamar 205')">Detail</button>
+            </div>
+          </div>
+        </div>
+        <div class="kamar-card">
+          <div class="kamar-top">
+            <div>
+              <div class="kamar-num">Kamar 302</div>
+              <div class="kamar-type">Standard Room</div>
+              <div class="kamar-price">Rp 250.000 / malam</div>
+            </div>
+            <span class="badge b-green">Tersedia</span>
+          </div>
+          <div class="kamar-divider"></div>
+          <div class="kamar-bottom">
+            <div class="kamar-fac">🌡️ AC · 📺 TV · 🚿 Kamar Mandi Dalam</div>
+            <div class="kamar-actions">
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Edit Kamar 302')">Edit</button>
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Detail Kamar 302')">Detail</button>
+            </div>
+          </div>
+        </div>
+        <div class="kamar-card">
+          <div class="kamar-top">
+            <div>
+              <div class="kamar-num">Kamar 303</div>
+              <div class="kamar-type">Suite Room</div>
+              <div class="kamar-price">Rp 700.000 / malam</div>
+            </div>
+            <span class="badge b-green">Tersedia</span>
+          </div>
+          <div class="kamar-divider"></div>
+          <div class="kamar-bottom">
+            <div class="kamar-fac">🌡️ AC · 📺 TV · 🛁 Bathtub · 🛋️ Living Room · ☕ Mini Bar</div>
+            <div class="kamar-actions">
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Edit Kamar 303')">Edit</button>
+              <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Detail Kamar 303')">Detail</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ LAPORAN ═══════════════ -->
+  <div id="page-laporan" class="page">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title">Laporan Keuangan</div>
+        <div class="topbar-sub">Ringkasan finansial operasional</div>
+      </div>
+      <div class="topbar-right">
+        <select style="width:150px">
+          <option>April 2025</option>
+          <option>Maret 2025</option>
+          <option>Februari 2025</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="showToast('Mengunduh laporan PDF...')">📥 Unduh PDF</button>
+      </div>
+    </div>
+    <div class="content">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px">
+        <div class="metric-card c-primary">
+          <div class="metric-emoji">💵</div>
+          <div class="metric-label">Total Pendapatan</div>
+          <div class="metric-value" style="font-size:20px">Rp 18,4jt</div>
+          <div class="metric-sub metric-up">▲ 12% vs bulan lalu</div>
+        </div>
+        <div class="metric-card c-accent">
+          <div class="metric-emoji">🧾</div>
+          <div class="metric-label">Total Reservasi</div>
+          <div class="metric-value">24</div>
+          <div class="metric-sub">selesai bulan ini</div>
+        </div>
+        <div class="metric-card c-warn">
+          <div class="metric-emoji">🌙</div>
+          <div class="metric-label">Rata-rata Lama Inap</div>
+          <div class="metric-value">2,3</div>
+          <div class="metric-sub">malam per reservasi</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Transaksi terbaru -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Transaksi Terbaru</div></div>
+          <div class="card-body" style="padding-top:10px">
+            <div class="table-wrap">
+              <table>
+                <table id="tbl-keuangan">
+                <thead><tr><th>Tanggal</th><th>Tamu</th><th>Kamar</th><th>Durasi</th><th>Total</th><th>Status</th></tr></thead>
+                <tbody><tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px">Memuat data...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pendapatan per tipe -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Pendapatan per Tipe Kamar</div></div>
+          <div id="bar-tipe-kamar">
+          <div class="card-body">
+            <div class="bar-row">
+              <div class="bar-meta"><span>Suite</span><span>Rp 6.500.000</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:35%;background:var(--primary)"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span>Deluxe</span><span>Rp 8.000.000</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:43%;background:var(--primary-light)"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span>Standard</span><span>Rp 3.900.000</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:22%;background:#AFA9EC"></div></div>
+            </div>
+
+            <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px">
+              <div class="card-title" style="margin-bottom:12px">Ringkasan Bulanan</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div style="padding:12px;background:var(--bg);border-radius:var(--radius-sm)">
+                  <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px">Bulan terbaik</div>
+                  <div style="font-size:14px;font-weight:600">April 2025</div>
+                  <div style="font-size:11px;color:var(--accent)">Rp 18,4 juta</div>
+                </div>
+                <div style="padding:12px;background:var(--bg);border-radius:var(--radius-sm)">
+                  <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px">Tingkat hunian</div>
+                  <div style="font-size:14px;font-weight:600">58%</div>
+                  <div style="font-size:11px;color:var(--danger)">▼ 5% vs Maret</div>
+                </div>
+                <div style="padding:12px;background:var(--bg);border-radius:var(--radius-sm)">
+                  <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px">Rata-rata/reservasi</div>
+                  <div style="font-size:14px;font-weight:600">Rp 766rb</div>
+                  <div style="font-size:11px;color:var(--accent)">▲ 8% vs Maret</div>
+                </div>
+                <div style="padding:12px;background:var(--bg);border-radius:var(--radius-sm)">
+                  <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px">Tamu baru</div>
+                  <div style="font-size:14px;font-weight:600">9 tamu</div>
+                  <div style="font-size:11px;color:var(--text-muted)">dari 24 reservasi</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /main -->
+
+<!-- ═══════════════ MODAL RESERVASI BARU ═══════════════ -->
+<div class="modal-overlay" id="modal-reservasi-baru" onclick="if(event.target===this)closeModal('modal-reservasi-baru')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Reservasi Baru</div>
+      <button class="modal-close" onclick="closeModal('modal-reservasi-baru')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Nama Tamu</div>
+          <input type="text" placeholder="Nama lengkap tamu">
+        </div>
+        <div class="form-group">
+          <div class="form-label">No. Telepon</div>
+          <input type="tel" placeholder="0812-xxxx-xxxx">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Pilih Kamar</div>
+          <select><option>101 — Deluxe (Rp 400rb)</option><option>102 — Standard (Rp 250rb)</option><option>104 — Deluxe (Rp 400rb)</option><option>302 — Standard (Rp 250rb)</option><option>303 — Suite (Rp 700rb)</option></select>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Jumlah Tamu</div>
+          <input type="number" placeholder="1" min="1" max="4">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Check-in</div>
+          <input type="date" value="2025-04-28">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Check-out</div>
+          <input type="date" value="2025-04-30">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Metode Pembayaran</div>
+          <select><option>Transfer Bank</option><option>Tunai</option><option>QRIS</option></select>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Status</div>
+          <select><option>Pending</option><option>Konfirmasi</option></select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:18px">
+        <div class="form-label">Catatan</div>
+        <textarea rows="2" placeholder="Permintaan khusus, dll..."></textarea>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-outline" onclick="closeModal('modal-reservasi-baru')">Batal</button>
+        <button class="btn btn-primary" onclick="closeModal('modal-reservasi-baru');showToast('Reservasi berhasil disimpan!')">Simpan Reservasi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODAL TAMU BARU ═══════════════ -->
+<div class="modal-overlay" id="modal-tamu-baru" onclick="if(event.target===this)closeModal('modal-tamu-baru')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Tambah Tamu Baru</div>
+      <button class="modal-close" onclick="closeModal('modal-tamu-baru')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Nama Lengkap</div>
+          <input type="text" placeholder="Nama sesuai KTP">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">No. KTP / Paspor</div>
+          <input type="text" placeholder="Nomor identitas">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Jenis Identitas</div>
+          <select><option>KTP</option><option>Paspor</option><option>SIM</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">No. Telepon</div>
+          <input type="tel" placeholder="0812-xxxx-xxxx">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Email</div>
+          <input type="email" placeholder="email@contoh.com">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Kota Asal</div>
+          <input type="text" placeholder="Kota domisili">
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+        <button class="btn btn-outline" onclick="closeModal('modal-tamu-baru')">Batal</button>
+        <button class="btn btn-primary" onclick="closeModal('modal-tamu-baru');showToast('Data tamu berhasil disimpan!')">Simpan Tamu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODAL KAMAR BARU ═══════════════ -->
+<div class="modal-overlay" id="modal-kamar-baru" onclick="if(event.target===this)closeModal('modal-kamar-baru')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Tambah Kamar Baru</div>
+      <button class="modal-close" onclick="closeModal('modal-kamar-baru')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Nomor Kamar</div>
+          <input type="text" placeholder="Contoh: 301">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Tipe Kamar</div>
+          <select><option>Standard</option><option>Deluxe</option><option>Suite</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Lantai</div>
+          <input type="number" placeholder="1" min="1">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Harga per Malam (Rp)</div>
+          <input type="number" placeholder="250000">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <div class="form-label">Fasilitas</div>
+        <input type="text" placeholder="AC, TV, Kamar Mandi Dalam, ...">
+      </div>
+      <div class="form-group" style="margin-bottom:18px">
+        <div class="form-label">Status Awal</div>
+        <select><option>Tersedia</option><option>Perbaikan</option></select>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-outline" onclick="closeModal('modal-kamar-baru')">Batal</button>
+        <button class="btn btn-primary" onclick="closeModal('modal-kamar-baru');showToast('Kamar berhasil ditambahkan!')">Simpan Kamar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  KONFIGURASI — URL Apps Script Anda
+// ═══════════════════════════════════════════════
+const API_URL = 'https://script.google.com/macros/s/AKfycbzCug1v9-dQ5Ck0hyF-bHxG218wAAD0zzGKxGx4uK3T93ON7iAU-mz-MtWgHlXfFH8pcQ/exec';
+
+// ═══════════════════════════════════════════════
+//  API HELPER
+// ═══════════════════════════════════════════════
+async function apiGet(params) {
+  const url = API_URL + '?' + new URLSearchParams(params);
+  const res = await fetch(url);
+  const json = await res.json();
+  if (json.status !== 'ok') throw new Error(json.message || 'Gagal mengambil data');
+  return json.data;
+}
+
+async function apiPost(body) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify(body)
+  });
+  const json = await res.json();
+  if (json.status !== 'ok') throw new Error(json.message || 'Gagal menyimpan data');
+  return json.data;
+}
+
+// ═══════════════════════════════════════════════
+//  LOADING OVERLAY
+// ═══════════════════════════════════════════════
+function showLoading(msg = 'Memuat data...') {
+  let el = document.getElementById('loading-overlay');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'loading-overlay';
+    el.style.cssText = 'position:fixed;inset:0;background:rgba(255,255,255,0.75);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:12px';
+    el.innerHTML = `<div class="spinner"></div><div style="font-size:13px;color:#6B6A85">${msg}</div>`;
+    document.body.appendChild(el);
+  }
+  el.style.display = 'flex';
+}
+function hideLoading() {
+  const el = document.getElementById('loading-overlay');
+  if (el) el.style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════
+const pages = ['dashboard','reservasi','tamu','kamar','laporan'];
+
+function showPage(id, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+  // Load data saat pindah halaman
+  const loaders = { dashboard: loadDashboard, reservasi: loadReservasi, tamu: loadTamu, kamar: loadKamar, laporan: loadLaporan };
+  if (loaders[id]) loaders[id]();
+}
+
+document.querySelectorAll('.nav-item').forEach((el, i) => {
+  if (i < 5) el.onclick = () => showPage(pages[i], el);
+});
+
+// ═══════════════════════════════════════════════
+//  MODAL & TOAST
+// ═══════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+let toastTimer;
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = (isError ? '✗ ' : '✓ ') + msg;
+  t.style.background = isError ? '#D85A30' : '#1E1C3A';
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+// ═══════════════════════════════════════════════
+//  FORMAT HELPER
+// ═══════════════════════════════════════════════
+function formatRp(n) {
+  if (!n) return 'Rp 0';
+  return 'Rp ' + Number(n).toLocaleString('id-ID');
+}
+function statusBadge(s) {
+  const map = {
+    'Check-in':  'b-green', 'Selesai': 'b-green',
+    'Konfirmasi':'b-blue',  'Lunas':   'b-green',
+    'Pending':   'b-amber', 'DP 50%':  'b-amber', 'Belum Bayar':'b-amber',
+    'Dibatalkan':'b-red',   'Perbaikan':'b-red',
+    'Tersedia':  'b-green', 'Terisi':  'b-blue',
+    'Dibersihkan':'b-amber',
+  };
+  return `<span class="badge ${map[s]||'b-blue'}">${s}</span>`;
+}
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ═══════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════
+async function loadDashboard() {
+  showLoading('Memuat dashboard...');
+  try {
+    const d = await apiGet({ action: 'getDashboard' });
+
+    // Metrics
+    document.querySelectorAll('.metric-value')[0].textContent = d.kamarTersedia;
+    document.querySelectorAll('.metric-value')[1].textContent = d.checkinHariIni;
+    document.querySelectorAll('.metric-value')[2].textContent = formatRp(d.pendapatanBulanIni).replace('Rp ','Rp ');
+    document.querySelectorAll('.metric-value')[3].textContent = d.tingkatHunian + '%';
+
+    // Tabel reservasi aktif
+    const tbody = document.querySelector('#tbl-dashboard-reservasi');
+    if (tbody && d.reservasiAktif) {
+      tbody.innerHTML = d.reservasiAktif.map(r => `
+        <tr>
+          <td>${escHtml(r.Nama_Tamu)}</td>
+          <td>${escHtml(r.No_Kamar)}</td>
+          <td>${escHtml(r.Tgl_Checkin)}</td>
+          <td>${statusBadge(r.Status)}</td>
+        </tr>`).join('');
+    }
+
+    // Status kamar
+    const kamarGrid = document.querySelector('#grid-status-kamar');
+    if (kamarGrid && d.statusKamar) {
+      const statusClass = { 'Terisi':'r-busy','Tersedia':'r-ok','Dibersihkan':'r-clean','Perbaikan':'r-maint' };
+      kamarGrid.innerHTML = d.statusKamar.slice(0,9).map(k => `
+        <div class="room-card ${statusClass[k.Status]||'r-ok'}">
+          <div class="room-num">${escHtml(k.No_Kamar)}</div>
+          <div class="room-type">${escHtml(k.Tipe_Kamar)}</div>
+          <div class="room-bar"></div>
+        </div>`).join('');
+    }
+  } catch(e) {
+    showToast('Gagal memuat dashboard: ' + e.message, true);
+  } finally { hideLoading(); }
+}
+
+// ═══════════════════════════════════════════════
+//  RESERVASI
+// ═══════════════════════════════════════════════
+async function loadReservasi() {
+  showLoading('Memuat data reservasi...');
+  try {
+    const data = await apiGet({ action: 'getAll', sheet: 'Reservasi' });
+    const tbody = document.querySelector('#tbl-reservasi tbody');
+    if (!tbody) return;
+    tbody.innerHTML = data.length ? data.map(r => `
+      <tr>
+        <td><strong>${escHtml(r.ID_Reservasi)}</strong></td>
+        <td>${escHtml(r.Nama_Tamu)}</td>
+        <td>${escHtml(r.No_Kamar)}</td>
+        <td>${escHtml(r.Tgl_Checkin)}</td>
+        <td>${escHtml(r.Tgl_Checkout)}</td>
+        <td>${escHtml(r.Jml_Tamu)} orang</td>
+        <td>${formatRp(r.Total_Biaya)}</td>
+        <td>${statusBadge(r.Status)}</td>
+        <td>
+          <span style="color:var(--primary);cursor:pointer;font-weight:500"
+            onclick='showDetailModal("Reservasi", ${JSON.stringify(r)})'>Detail</span>
+          <span style="color:var(--danger);cursor:pointer;font-weight:500;margin-left:8px"
+            onclick='hapusData("Reservasi","${r.ID_Reservasi}",loadReservasi)'>Hapus</span>
+        </td>
+      </tr>`).join('') : '<tr><td colspan="9" class="empty"><div class="empty-icon">📋</div><p>Belum ada data reservasi</p></td></tr>';
+  } catch(e) {
+    showToast('Gagal memuat reservasi: ' + e.message, true);
+  } finally { hideLoading(); }
+}
+
+async function simpanReservasi() {
+  const inputs = document.querySelectorAll('#modal-reservasi-baru input, #modal-reservasi-baru select, #modal-reservasi-baru textarea');
+  const fields = ['Nama_Tamu','No_Telepon','No_Kamar','Jml_Tamu','Tgl_Checkin','Tgl_Checkout','Metode_Bayar','Status','Catatan'];
+  const data = {};
+  inputs.forEach((el, i) => { if (fields[i]) data[fields[i]] = el.value; });
+
+  // Hitung malam & harga
+  if (data.Tgl_Checkin && data.Tgl_Checkout) {
+    const ms = new Date(data.Tgl_Checkout) - new Date(data.Tgl_Checkin);
+    data.Jml_Malam = Math.max(1, Math.round(ms / 86400000));
+  }
+
+  // Ambil harga dari kamar yang dipilih
+  const kamarTxt = data.No_Kamar || '';
+  const hargaMatch = kamarTxt.match(/Rp\s*([\d.]+)/);
+  if (hargaMatch) data.Harga_Permalam = parseInt(hargaMatch[1].replace(/\./g,''));
+
+  showLoading('Menyimpan reservasi...');
+  try {
+    await apiPost({ action: 'insert', sheet: 'Reservasi', data });
+    closeModal('modal-reservasi-baru');
+    showToast('Reservasi berhasil disimpan!');
+    loadReservasi();
+  } catch(e) {
+    showToast('Gagal: ' + e.message, true);
+  } finally { hideLoading(); }
+}
+
+// ═══════════════════════════════════════════════
+//  DATA TAMU
+// ═══════════════════════════════════════════════
+async function loadTamu() {
+  showLoading('Memuat data tamu...');
+  try {
+    const data = await apiGet({ action: 'getAll', sheet: 'Tamu' });
+    const tbody = document.querySelector('#tbl-tamu tbody');
+    if (!tbody) return;
+    tbody.innerHTML = data.length ? data.map(t => `
+      <tr>
+        <td><strong>${escHtml(t.Nama_Lengkap)}</strong></td>
+        <td>${escHtml(t.No_Identitas)}</td>
+        <td>${escHtml(t.No_Telepon)}</td>
+        <td>${escHtml(t.Email)}</td>
+        <td>${escHtml(t.Kota_Asal)}</td>
+        <td><span class="badge b-purple">${escHtml(t.Total_Kunjungan||'0')}×</span></td>
+        <td>${escHtml(t.Tgl_Daftar)}</td>
+        <td>
+          <span style="color:var(--primary);cursor:pointer;font-weight:500"
+            onclick='showDetailModal("Tamu", ${JSON.stringify(t)})'>Detail</span>
+          <span style="color:var(--danger);cursor:pointer;font-weight:500;margin-left:8px"
+            onclick='hapusData("Tamu","${t.ID_Tamu}",loadTamu)'>Hapus</span>
+        </td>
+      </tr>`).join('') : '<tr><td colspan="8" class="empty"><div class="empty-icon">👥</div><p>Belum ada data tamu</p></td></tr>';
+  } catch(e) {
+    showToast('Gagal memuat tamu: ' + e.message, true);
+  } finally { hideLoading(); }
+}
+
+async function simpanTamu() {
+  const fields = ['Nama_Lengkap','No_Identitas','Jenis_Identitas','No_Telepon','Email','Kota_Asal'];
+  const inputs = document.querySelectorAll('#modal-tamu-baru input, #modal-tamu-baru select');
+  const data = {};
+  inputs.forEach((el, i) => { if (fields[i]) data[fields[i]] = el.value; });
+
+  showLoading('Menyimpan data tamu...');
+  try {
+    await apiPost({ action: 'insert', sheet: 'Tamu', data });
+    closeModal('modal-tamu-baru');
+    showToast('Data tamu berhasil disimpan!');
+    loadTamu();
+  } catch(e) {
+    showToast('Gagal: ' + e.message, true);
+  } finally { hideLoading(); }
+}
+
+// ═══════════════════════════════════════════════
+//  KAMAR
+// ═══════════════════════════════════════════════
+async function loadKamar() {
+  showLoading('Memuat data kamar...');
+  try {
+    const data = await apiGet({ action: 'getAll', sheet: 'Kamar' });
+    const grid = document.querySelector('#grid-kamar');
+    if (!grid) return;
+    const statusClass = { 'Terisi':'b-blue','Tersedia':'b-green','Dibersihkan':'b-amber','Perbaikan':'b-red' };
+    grid.innerHTML = data.length ? data.map(k => `
+      <div class="kamar-card">
+        <div class="kamar-top">
+          <div>
+            <div class="kamar-num">Kamar ${escHtml(k.No_Kamar)}</div>
+            <div class="kamar-type">${escHtml(k.Tipe_Kamar)} Room</div>
+            <div class="kamar-price">${formatRp(k.Harga_Permalam)} / malam</div>
+          </div>
+          <span class="badge ${statusClass[k.Status]||'b-blue'}">${escHtml(k.Status)}</span>
+        </div>
+        <div class="kamar-divider"></div>
+        <div class="kamar-bottom">
+          <div class="kamar-fac">${escHtml(k.Fasilitas)}</div>
+          <div class="kamar-actions">
+            <button class="btn btn-outline btn-sm" style="flex:1"
+              onclick='ubahStatusKamar("${k.ID_Kamar}","${k.Status}")'>Ubah Status</button>
+            <button class="btn btn-outline btn-sm" style="flex:1"
+              onclick='showDetailModal("Kamar", ${JSON.stringify(k)})'>Detail</button>
+          </div>
+        </div>
+      </div>`).join('') : '<div class="empty"><div class="empty-icon">🚪</div><p>Belum ada data kamar</p></div>';
+  } catch(e) {
+    showToast('Gagal memuat kamar: ' + e.message, true);
+  } finally { hideLoading(); }
+}
+
+async function simpanKamar() {
+  const inputs = document.querySelectorAll('#modal-kamar-baru input, #modal-kamar-baru select');
+  const fields = ['No_Kamar','Tipe_Kamar','Lantai','Harga_Permalam','Fasilitas','Status'];
+  const data = {};
+  inputs.forEach((el, i) => { if (fields[i]) data[fields[i]] = el.value; });
+
+  showLoading('Menyimpan kamar...');
+  try {
+    await apiPost({ action: 'insert', sheet: 'Kamar', data });
+    closeModal('modal-kamar-baru');
+    showToast('Kamar berhasil ditambahkan!');
+    loadKamar();
+  } catch(e) {
+    showToast('Gagal: ' + e.message, true);
+  } finally { hideLoading(); }
+}
+
+async function ubahStatusKamar(id, statusSaat) {
+  const pilihan = ['Tersedia','Terisi','Dibersihkan','Perbaikan'];
+  const idx = pilihan.indexOf(statusSaat);
+  const baru = pilihan[(idx + 1) % pilihan.length];
+  if (!confirm(`Ubah status kamar menjadi "${baru}"?`)) return;
+  showLoading('Mengubah status...');
+  try {
+    await apiPost({ action: 'update', sheet: 'Kamar', id, data: { Status: baru } });
+    showToast('Status kamar diubah ke: ' + baru);
+    loadKamar();
+  } catch(e) {
+    showToast('Gagal: ' + e.message, true);
+  } finally { hideLoading(); }
+}
+
+// ═══════════════════════════════════════════════
+//  LAPORAN
+// ═══════════════════════════════════════════════
+async function loadLaporan() {
+  showLoading('Memuat laporan keuangan...');
+  try {
+    const data = await apiGet({ action: 'getAll', sheet: 'Keuangan' });
+    const tbody = document.querySelector('#tbl-keuangan tbody');
+    if (!tbody) return;
+
+    // Hitung ringkasan
+    const lunas = data.filter(t => t.Status_Bayar === 'Lunas');
+    const totalPendapatan = lunas.reduce((s, t) => s + (Number(t.Total_Bayar)||0), 0);
+    const avgPerTransaksi = data.length ? totalPendapatan / Math.max(lunas.length,1) : 0;
+
+    // Update metric cards laporan
+    const mv = document.querySelectorAll('#page-laporan .metric-value');
+    if (mv[0]) mv[0].textContent = formatRp(totalPendapatan);
+    if (mv[1]) mv[1].textContent = data.length;
+    if (mv[2]) mv[2].textContent = (data.reduce((s,t) => s + (Number(t.Jml_Malam)||0), 0) / Math.max(data.length,1)).toFixed(1);
+
+    // Tabel transaksi
+    tbody.innerHTML = data.slice(0,10).map(t => `
+      <tr>
+        <td>${escHtml(t.Tgl_Transaksi)}</td>
+        <td>${escHtml(t.Nama_Tamu)}</td>
+        <td>${escHtml(t.No_Kamar)}</td>
+        <td>${escHtml(t.Jml_Malam)} malam</td>
+        <td style="color:var(--accent);font-weight:600">+${formatRp(t.Total_Bayar)}</td>
+        <td>${statusBadge(t.Status_Bayar)}</td>
+      </tr>`).join('') || '<tr><td colspan="6" class="empty"><p>Belum ada transaksi</p></td></tr>';
+
+    // Bar chart per tipe kamar
+    const kamar = await apiGet({ action: 'getAll', sheet: 'Kamar' });
+    const tipes = ['Suite','Deluxe','Standard'];
+    const colors = ['var(--primary)','var(--primary-light)','#AFA9EC'];
+    const pendPerTipe = tipes.map(tipe => {
+      const ids = kamar.filter(k => k.Tipe_Kamar === tipe).map(k => k.No_Kamar);
+      return data.filter(t => ids.includes(String(t.No_Kamar))).reduce((s,t) => s + (Number(t.Total_Bayar)||0), 0);
+    });
+    const maxVal = Math.max(...pendPerTipe, 1);
+    const barContainer = document.querySelector('#bar-tipe-kamar');
+    if (barContainer) {
+      barContainer.innerHTML = tipes.map((tipe, i) => `
+        <div class="bar-row">
+          <div class="bar-meta"><span>${tipe}</span><span>${formatRp(pendPerTipe[i])}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(pendPerTipe[i]/maxVal*100)}%;background:${colors[i]}"></div></div>
+        </div>`).join('');
+    }
+  } catch(e) {
+    showToast('Gagal memuat laporan: ' + e.message, true);
+  } finally { hideLoading(); }
+}
+
+// ═══════════════════════════════════════════════
+//  HAPUS DATA
+// ═══════════════════════════════════════════════
+async function hapusData(sheet, id, reloadFn) {
+  if (!confirm(`Yakin ingin menghapus data ${id}?`)) return;
+  showLoading('Menghapus data...');
+  try {
+    await apiPost({ action: 'delete', sheet, id });
+    showToast('Data berhasil dihapus');
+    if (reloadFn) reloadFn();
+  } catch(e) {
+    showToast('Gagal menghapus: ' + e.message, true);
+  } finally { hideLoading(); }
+}
+
+// ═══════════════════════════════════════════════
+//  DETAIL MODAL
+// ═══════════════════════════════════════════════
+function showDetailModal(sheet, data) {
+  let html = `<div style="display:flex;flex-direction:column;gap:8px">`;
+  for (const [k, v] of Object.entries(data)) {
+    if (!v && v !== 0) continue;
+    html += `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--border)">
+        <span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em">${k.replace(/_/g,' ')}</span>
+        <span style="font-size:13px;font-weight:500;text-align:right;max-width:60%">${escHtml(v)}</span>
+      </div>`;
+  }
+  html += `</div>`;
+
+  // Gunakan modal kamar baru sebagai detail modal (reuse)
+  const m = document.getElementById('modal-detail');
+  if (!m) {
+    const div = document.createElement('div');
+    div.className = 'modal-overlay';
+    div.id = 'modal-detail';
+    div.onclick = e => { if(e.target===div) closeModal('modal-detail'); };
+    div.innerHTML = `<div class="modal"><div class="modal-header"><div class="modal-title" id="modal-detail-title">Detail</div><button class="modal-close" onclick="closeModal('modal-detail')">✕</button></div><div class="modal-body" id="modal-detail-body"></div></div>`;
+    document.body.appendChild(div);
+  }
+  document.getElementById('modal-detail-title').textContent = 'Detail ' + sheet;
+  document.getElementById('modal-detail-body').innerHTML = html;
+  openModal('modal-detail');
+}
+
+// ═══════════════════════════════════════════════
+//  SPINNER CSS
+// ═══════════════════════════════════════════════
+const spinnerStyle = document.createElement('style');
+spinnerStyle.textContent = `
+  .spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #tbl-reservasi, #tbl-tamu, #tbl-keuangan { width:100%; }
+`;
+document.head.appendChild(spinnerStyle);
+
+// ═══════════════════════════════════════════════
+//  UPDATE TOMBOL SIMPAN DI MODAL
+// ═══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Reservasi
+  const btnSimpanRes = document.querySelector('#modal-reservasi-baru .btn-primary');
+  if (btnSimpanRes) btnSimpanRes.onclick = simpanReservasi;
+  // Tamu
+  const btnSimpanTamu = document.querySelector('#modal-tamu-baru .btn-primary');
+  if (btnSimpanTamu) btnSimpanTamu.onclick = simpanTamu;
+  // Kamar
+  const btnSimpanKamar = document.querySelector('#modal-kamar-baru .btn-primary');
+  if (btnSimpanKamar) btnSimpanKamar.onclick = simpanKamar;
+
+  // Load dashboard saat pertama buka
+  loadDashboard();
+});
+</script>
+</body>
+</html>
